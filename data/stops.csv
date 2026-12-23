@@ -1,0 +1,6 @@
+code,stop_id,stop_name,stop_lat,stop_lon,osm_object
+LB,long_beach,Long Beach (Downtown Landing),33.7633617,-118.1993614,node/597416305
+SP,san_pedro,San Pedro (Catalina Express Terminal),33.7496137,-118.2745847,way/124250536
+DP,dana_point,Dana Point (Dana Wharf),33.4600977,-117.6916360,node/597843980
+AV,avalon,Avalon (Cabrillo Mole Terminal),33.3445359,-118.3219980,node/1723517642
+TH,two_harbors,Two Harbors (Isthmus Cove),33.4422300,-118.4978441,node/1723517667

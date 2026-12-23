@@ -1,0 +1,52 @@
+name: Build and release Catalina Express GTFS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalina-gtfs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test and generate GTFS
+        run: |
+          cargo test --locked
+          curl --fail --location --retry 3 --output original.zip https://media.metro.net/GTFS/catalina_express.zip
+          cargo run --locked --release -- original.zip catalina_express.zip
+          unzip -t catalina_express.zip
+      - name: Archive GTFS
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalina-express-gtfs
+          path: catalina_express.zip
+          if-no-files-found: error
+      - name: Publish to latest release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          end_date=$(unzip -p catalina_express.zip feed_info.txt | tail -1 | cut -d, -f5 | tr -d '\r')
+          today=$(TZ=America/Los_Angeles date +%Y%m%d)
+          if [[ ! "$end_date" =~ ^[0-9]{8}$ || "$today" > "$end_date" ]]; then
+            echo "::error::The published timetable has expired; update data/calendar.csv and data/sailings.csv."
+            exit 1
+          fi
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest catalina_express.zip --clobber
+          else
+            gh release create latest catalina_express.zip --target "$GITHUB_SHA" --latest --title "Catalina Express GTFS" --notes "GTFS generated from the published operator timetable and OpenStreetMap ferry geometry. See the repository README for source information and schedule validity."
+          fi

@@ -35,7 +35,7 @@ The published durations are approximate (60, 75 or 90 minutes, plus 75 minutes f
 | avalon | 10004 | [node 1723517642](https://www.openstreetmap.org/node/1723517642) |
 | two_harbors | 10002 and 10003 | [node 1723517667](https://www.openstreetmap.org/node/1723517667) |
 
-Trip and shape IDs use named routes, ordered stop IDs and (for trips) departure times; no season-dependent numeric IDs are used.
+Trip IDs use named routes, ordered stop IDs and departure times; shape IDs use ordered stop IDs; no season-dependent numeric IDs are used.
 
 ## Geometry attribution
 
